@@ -1,0 +1,174 @@
+openapi: 3.0.3
+info:
+  title: User CRUD API
+  version: 1.0.0
+  description: Contract-first specification for the Spring Boot 4.2.1 user service.
+
+paths:
+  /api/users:
+    get:
+      tags: [Users]
+      operationId: listUsers
+      summary: List all users
+      parameters:
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Optional case-insensitive substring filter for user name
+      responses:
+        '200':
+          description: User list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserResponse'
+        '500':
+          $ref: '#/components/responses/ProblemDetailResponse'
+    post:
+      tags: [Users]
+      operationId: createUser
+      summary: Create a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/ProblemDetailResponse'
+        '409':
+          $ref: '#/components/responses/ProblemDetailResponse'
+
+  /api/users/{id}:
+    get:
+      tags: [Users]
+      operationId: getUserById
+      summary: Get user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '404':
+          $ref: '#/components/responses/ProblemDetailResponse'
+    put:
+      tags: [Users]
+      operationId: updateUser
+      summary: Update user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '200':
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/ProblemDetailResponse'
+        '404':
+          $ref: '#/components/responses/ProblemDetailResponse'
+        '409':
+          $ref: '#/components/responses/ProblemDetailResponse'
+    delete:
+      tags: [Users]
+      operationId: deleteUser
+      summary: Delete user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: User deleted
+        '404':
+          $ref: '#/components/responses/ProblemDetailResponse'
+
+components:
+  schemas:
+    CreateUserRequest:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+          example: Kareem
+        email:
+          type: string
+          format: email
+          example: kareem@zsc.com
+    UserResponse:
+      type: object
+      required: [id, name, email]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        name:
+          type: string
+          example: Kareem
+        email:
+          type: string
+          format: email
+          example: kareem@zsc.com
+    ProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+          example: about:blank
+        title:
+          type: string
+          example: Conflict
+        status:
+          type: integer
+          example: 409
+        detail:
+          type: string
+          example: Email already exists
+        instance:
+          type: string
+          example: /api/users
+
+  responses:
+    ProblemDetailResponse:
+      description: RFC 7807 ProblemDetail error response
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
